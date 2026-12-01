@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+tests/
+scripts/
+*.md
+docker-compose.yml
+Makefile
+service.json
+update.json
+docs/
+docs/

@@ -1,0 +1,55 @@
+# Copy to .github/workflows/deploy.yml in your own repository. See docs/aws.md step 7.
+name: Deploy to ECS Express Mode
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: classic-deploy
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt httpx
+      - run: python -m unittest discover -s tests -v
+        env:
+          PYTHONPATH: src
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-2
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Build and deploy
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          SERVICE_ARN: ${{ vars.ECS_SERVICE_ARN }}
+          ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          DB_HOST: ${{ vars.DB_HOST }}
+          DB_USER: ${{ vars.DB_USER }}
+        run: |
+          IMAGE="$REGISTRY/classic-app:$GITHUB_SHA"
+          docker build --platform linux/amd64 -t "$IMAGE" .
+          docker push "$IMAGE"
+          DB_SECRET_ARN=$(aws secretsmanager describe-secret --secret-id classic-app/db-password --query ARN --output text)
+          SESSION_SECRET_ARN=$(aws secretsmanager describe-secret --secret-id classic-app/session-secret --query ARN --output text)
+          cat > service.json <<JSON
+          {"serviceArn": "$SERVICE_ARN",
+           "primaryContainer": {"image": "$IMAGE", "containerPort": 8000,
+             "environment": [{"name": "DB_HOST", "value": "$DB_HOST"}, {"name": "DB_USER", "value": "$DB_USER"}, {"name": "DB_NAME", "value": "classicmodels"}],
+             "secrets": [{"name": "DB_PASSWORD", "valueFrom": "$DB_SECRET_ARN"}, {"name": "SESSION_SECRET", "valueFrom": "$SESSION_SECRET_ARN"}]}}
+          JSON
+          aws ecs update-express-gateway-service --cli-input-json file://service.json

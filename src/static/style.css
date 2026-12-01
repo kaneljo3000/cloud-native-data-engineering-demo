@@ -1,0 +1,41 @@
+:root { --accent: #1f5fbf; --accent-dark: #174a96; --border: #dfe3e8; --muted: #5f6b7a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1c2430; background: #f3f5f9; line-height: 1.45; }
+
+header { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--border); box-shadow: 0 1px 3px rgba(16, 24, 40, .06); }
+header h1 { font-size: 1.4rem; line-height: 1.2; margin: 0; flex: 1; }
+main { max-width: 1040px; margin: 24px auto; padding: 0 16px; }
+
+h2 { font-size: 1.15rem; margin: 0; }
+.hint { color: var(--muted); font-size: .85rem; margin: 0; }
+.error { color: #b00020; min-height: 1.2em; margin: 0; }
+#message { min-height: 1.4em; color: var(--muted); margin: 0 0 8px; }
+#message.error { color: #b00020; }
+
+form { display: grid; gap: 12px; padding: 20px; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); max-width: 420px; }
+#login-form, #lookup-form { margin: 24px auto 0; }
+#lookup-form { max-width: 420px; margin: 0; }
+label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; color: #344054; }
+input { padding: 8px 10px; border: 1px solid #c4cad4; border-radius: 6px; font: inherit; font-weight: 400; }
+input:focus { outline: 2px solid rgba(31, 95, 191, .35); border-color: var(--accent); }
+
+button { padding: 7px 14px; border: 1px solid #c4cad4; border-radius: 6px; background: #fff; color: #1c2430; font: inherit; font-size: .9rem; cursor: pointer; transition: background .15s; }
+button:hover { background: #eef1f6; }
+button.active, button[type=submit] { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.active:hover, button[type=submit]:hover { background: var(--accent-dark); }
+
+nav { display: flex; gap: 8px; margin-bottom: 12px; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(16, 24, 40, .06); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eef0f3; font-size: .9rem; }
+th { background: #f8f9fb; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+tbody tr:hover { background: #f6f9ff; }
+tbody tr:last-child td { border-bottom: 0; }
+td button { padding: 3px 10px; font-size: .8rem; }
+
+pre { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow: auto; }
+
+/* Edit form: centered modal over a dimmed backdrop (box-shadow spread acts as the backdrop). */
+#edit-form { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; margin: 0; box-shadow: 0 0 0 100vmax rgba(16, 24, 40, .5), 0 12px 32px rgba(16, 24, 40, .25); }
+#edit-form .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }

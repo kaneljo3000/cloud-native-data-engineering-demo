@@ -1,0 +1,24 @@
+# The database is NOT part of this stack. Locally the app connects to MySQL
+# running on your machine; on AWS the task definition points it at your database host.
+services:
+  app:
+    build: .
+    image: classic-app
+    ports:
+      - "8000:8000"
+    environment:
+      # host.docker.internal = your computer, as seen from inside the container
+      DB_HOST: ${DB_HOST:-host.docker.internal}
+      DB_USER: ${DB_USER:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_NAME: ${DB_NAME:-classicmodels}
+      SESSION_SECRET: ${SESSION_SECRET:-local-dev-secret}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # needed on Linux; harmless on Docker Desktop
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

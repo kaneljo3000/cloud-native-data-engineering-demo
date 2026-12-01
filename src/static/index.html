@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classic Models Customer App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="Classic Models logo" width="48" height="48">
+    <h1>Classic Models Customer App</h1>
+    <button id="logout" hidden>Log out</button>
+  </header>
+
+  <main>
+    <section id="login-view">
+      <form id="login-form">
+        <h2>Log in</h2>
+        <p class="hint">Demo only. Use <code>demo</code> / <code>classic-demo</code>.</p>
+        <label>Username <input id="username" autocomplete="username" required></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Log in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="app-view" hidden>
+      <nav>
+        <button data-tab="list" class="active">Customers</button>
+        <button data-tab="lookup">Look up</button>
+        <button data-tab="health">API health</button>
+      </nav>
+      <p id="message" role="status"></p>
+
+      <div id="tab-list">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>City</th><th>State</th><th>Country</th><th></th></tr></thead>
+          <tbody id="customer-rows"></tbody>
+        </table>
+      </div>
+
+      <div id="tab-lookup" hidden>
+        <form id="lookup-form">
+          <label>Customer ID <input id="lookup-id" inputmode="numeric" placeholder="e.g. 103"></label>
+          <button type="submit">Find</button>
+        </form>
+      </div>
+
+      <div id="tab-health" hidden>
+        <pre id="health-output"></pre>
+      </div>
+
+      <form id="edit-form" hidden>
+        <h2>Edit customer <span id="edit-id"></span></h2>
+        <label>Name <input name="customername" required></label>
+        <label>Contact first name <input name="contactFirstName" required></label>
+        <label>Contact last name <input name="contactLastName" required></label>
+        <label>City <input name="city" required></label>
+        <label>State <input name="state"></label>
+        <label>Country <input name="country" required></label>
+        <div class="actions">
+          <button type="button" id="edit-cancel">Cancel</button>
+          <button type="submit">Save</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

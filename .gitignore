@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+gha-creds-*.json
+.aws/
+*.pem
+service.json
+update.json

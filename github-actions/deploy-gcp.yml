@@ -1,0 +1,37 @@
+# Copy to .github/workflows/deploy.yml in your own repository. See docs/gcp.md step 7.
+name: Deploy to Cloud Run
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: classic-deploy
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt httpx
+      - run: python -m unittest discover -s tests -v
+        env:
+          PYTHONPATH: src
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - run: >
+          gcloud run deploy classic-app --source . --project "${{ vars.GCP_PROJECT_ID }}"
+          --region us-central1 --port 8000 --max-instances=2 --quiet
